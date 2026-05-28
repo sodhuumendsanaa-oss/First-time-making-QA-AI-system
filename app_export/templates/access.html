@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>質問生成 - Access</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-blue-500 h-screen overflow-hidden flex flex-col p-4">
+
+    <!-- Top Spacer / Blue border -->
+    <div class="flex flex-1 gap-4 overflow-hidden">
+        
+        <!-- Sidebar -->
+        <aside class="w-48 flex flex-col gap-2">
+            <a href="/access" class="bg-blue-600 hover:bg-blue-700 text-white text-center py-3 px-4 rounded shadow font-semibold transition">HOME</a>
+            <a href="#" class="bg-blue-600 hover:bg-blue-700 text-white text-center py-3 px-4 rounded shadow font-semibold transition">履歴</a>
+            <a href="/logout" class="bg-blue-600 hover:bg-blue-700 text-white text-center py-3 px-4 rounded shadow font-semibold transition">ログアウト</a>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 bg-gray-50 rounded-xl shadow-lg flex overflow-hidden">
+            
+            <!-- Left Column (Forms) -->
+            <div class="w-1/2 p-6 overflow-y-auto border-r border-gray-200">
+                <h1 class="text-2xl font-bold mb-6">質問生成</h1>
+
+                <!-- Image to Question Form -->
+                <div class="mb-10">
+                    <h2 class="text-lg font-bold mb-4">画像からテキストを抽出して質問生成</h2>
+                    
+                    {% with messages = get_flashed_messages() %}
+                      {% if messages %}
+                        <div class="mb-4 text-red-500 text-sm">
+                          {% for message in messages %}
+                            <p>{{ message }}</p>
+                          {% endfor %}
+                        </div>
+                      {% endif %}
+                    {% endwith %}
+
+                    <form action="/process" method="POST" enctype="multipart/form-data" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">画像を選択してください (複数選択可):</label>
+                            <!-- Note: Backend uses 'avatar' for the file input -->
+                            <input type="file" name="avatar" accept="image/*" required 
+                                class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-semibold file:bg-gray-200 file:text-gray-700 hover:file:bg-gray-300 border border-gray-300 rounded p-1 bg-white">
+                        </div>
+                        <button type="submit" 
+                            class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 rounded shadow transition">
+                            送信
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Text to Question Form -->
+                <div>
+                    <h2 class="text-lg font-bold mb-4">テキストから質問生成</h2>
+                    <form action="/process" method="POST" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">テキストを入力してください:</label>
+                            <textarea name="raw_text" required rows="4" class="w-full border border-gray-300 rounded-md p-2 focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+                        </div>
+                        <button type="submit" 
+                            class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 rounded shadow transition">
+                            送信
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Column (Results) -->
+            <div class="w-1/2 p-6 overflow-y-auto bg-white">
+                <h2 class="text-lg font-bold mb-6">テスト: 質問と選択肢</h2>
+                
+                {% if original_text %}
+                    <div class="mb-6 p-4 bg-gray-100 rounded text-sm text-gray-700">
+                        <strong>抽出テキスト:</strong><br>
+                        {{ original_text }}
+                    </div>
+                {% endif %}
+
+                {% if questions %}
+                    <div class="space-y-6">
+                    {% for qa in questions %}
+                        <div class="border border-gray-200 rounded-lg p-4 shadow-sm bg-gray-50">
+                            <p class="font-bold text-gray-800 mb-3">Q{{ loop.index }}: {{ qa.question }}</p>
+                            <div class="space-y-2 ml-4">
+                            {% for opt in qa.options %}
+                                <div class="text-gray-700">
+                                    {{ "ABCD"[loop.index0] }}. {{ opt }}
+                                </div>
+                            {% endfor %}
+                            </div>
+                        </div>
+                    {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-gray-500 text-sm mt-4">ここに生成された質問が表示されます。</p>
+                {% endif %}
+            </div>
+
+        </main>
+    </div>
+</body>
+</html>
